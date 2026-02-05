@@ -3,7 +3,7 @@
     import { createChart, ColorType, CrosshairMode, CandlestickSeries, HistogramSeries } from 'lightweight-charts';
     import type { IChartApi } from 'lightweight-charts';
     import type { ChartMode } from '$lib/core/domain/models';
-    import { ChartController } from './ChartController';
+    import { ChartController } from './ChartController.svelte';
     import { CHART_COLORS } from './ChartModels';
 
     interface Props {
