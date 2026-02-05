@@ -1,3 +1,4 @@
+<script lang="ts">
     import { onMount, onDestroy } from 'svelte';
     import { createChart, ColorType, CrosshairMode, CandlestickSeries, HistogramSeries } from 'lightweight-charts';
     import type { IChartApi } from 'lightweight-charts';

@@ -335,7 +335,7 @@ export class ChartController {
         if (!this.showORB || !this.orbLevels) return;
 
         // Add new lines
-        const addLine = (price: number, color: string, title: string, style = 0, width = 1) => {
+        const addLine = (price: number, color: string, title: string, style = 0, width: 1 | 2 | 3 | 4 = 1) => {
             if (!this.candleSeries) return;
              // @ts-ignore
             const line = this.candleSeries.createPriceLine({
