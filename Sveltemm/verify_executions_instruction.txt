@@ -1,0 +1,8 @@
+import { ThalexPortfolioRepository } from './src/lib/infrastructure/api/ThalexPortfolioRepository';
+
+// Mock axios since we can't fully run it in node without polyfills usually, 
+// but wait, I can just use curl to test the endpoint directly to see if data exists.
+// Logic verification: The repo generic is just an axios call.
+// Implementation verification: Use curl to hit the endpoint.
+
+console.log("To verify, run: curl 'http://127.0.0.1:8000/api/v1/portfolio/executions?start=1700000000&end=1800000000'");

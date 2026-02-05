@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Ubuntu+Mono:wght@400;700&display=swap');
+
+:root {
+    /* Base Colors - Professional High-Density Terminal */
+    --bg-deep: #0a0a0b;
+    --bg-surface: #141417;
+    --bg-header: #1c1c1f;
+    
+    /* Typography */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Ubuntu Mono', monospace;
+    
+    /* Density & Borders */
+    --header-height: 28px;
+    --border-main: #2a2a2e;
+    --border-light: rgba(255, 255, 255, 0.05);
+    
+    /* Accents - Professional Trading Palette */
+    --primary: #00ff9d; /* Neon Green */
+    --primary-dim: rgba(0, 255, 157, 0.1);
+    --danger: #ff4d4d; /* Red for Sell/Loss */
+    --danger-dim: rgba(255, 77, 77, 0.1);
+    --warning: #ffb302;
+    --info: #00d2ff;
+    
+    /* Terminal Colors */
+    --term-text: #e0e0e0;
+    --term-dim: #707075;
+    --term-gold: #ffd700;
+    
+    /* Glassmorphism Refined for Terminal */
+    --glass-bg: rgba(20, 20, 23, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --glass-blur: 8px; /* Slightly less for performance and readability */
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+    /* Text */
+    --text-main: #e0e0e3;
+    --text-muted: #707075;
+    
+    /* High Spacing Density */
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 16px;
+    --space-xl: 24px;
+
+    /* Tight Radius for Professional Look */
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-full: 9999px;
+}
+
+body {
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    margin: 0;
+    min-height: 100vh;
+    font-size: 13px; /* Smaller base for high density */
+    overflow: hidden; /* Desktop app feel */
+}
+
+/* Scrollbar styling for terminal feel */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-main);
+    border-radius: var(--radius-sm);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--term-dim);
+}
