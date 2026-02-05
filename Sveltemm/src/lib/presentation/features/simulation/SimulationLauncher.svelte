@@ -3,7 +3,7 @@
   import type { SimulationConfig, SimRunSummary } from '$lib/core/domain/models';
 
   interface Props {
-      onSimulationStart?: (runId: string) => void;
+      onSimulationStart?: (runId: string) => Promise<void> | void;
   }
   let { onSimulationStart }: Props = $props();
 
@@ -25,7 +25,7 @@
       try {
           const run = await repo.start(formState);
           if (onSimulationStart) {
-              onSimulationStart(run.run_id);
+              await onSimulationStart(run.run_id);
           }
       } catch (e: any) {
           error = e.message || 'Failed to start simulation';

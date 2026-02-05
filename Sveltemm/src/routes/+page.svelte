@@ -27,21 +27,44 @@
   let simEquity = $state<SimEquityPoint[]>([]);
 
   async function handleSimStart(runId: string) {
-      // In a real app, we might poll for status or use WS.
-      // For now, assume we fetch initial stats after start or periodically.
-      // Here we just set up polling for the run.
-      pollSimulation(runId);
+      // Clear previous results
+      simRun = null;
+      simEdge = [];
+      simDecay = [];
+      simEquity = [];
+      
+      // Start polling for results
+      await pollSimulation(runId);
   }
 
   async function pollSimulation(runId: string) {
-      const stats = await simRepo.getStats(runId);
-      simEdge = stats.edge;
-      simDecay = stats.decay;
-      simEquity = await simRepo.getEquity(runId);
+      let attempts = 0;
+      const maxAttempts = 10;
       
-      const runs = await simRepo.getRuns();
-      const run = runs.find(r => r.run_id === runId);
-      if (run) simRun = run;
+      while (attempts < maxAttempts) {
+          try {
+              const runs = await simRepo.getRuns();
+              const run = runs.find(r => r.run_id === runId);
+              
+              if (run && run.status === 'completed') {
+                  simRun = run;
+                  
+                  // Fetch all details
+                  const stats = await simRepo.getStats(runId);
+                  simEdge = stats.edge;
+                  simDecay = stats.decay;
+                  simEquity = await simRepo.getEquity(runId);
+                  return;
+              }
+          } catch (e) {
+              console.error('Polling error:', e);
+          }
+          
+          attempts++;
+          await new Promise(r => setTimeout(r, 1000));
+      }
+      
+      throw new Error('Simulation timed out or failed to complete');
   }
 
   let linkGroups = $state<Record<string, string>>({
