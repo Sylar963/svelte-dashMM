@@ -22,6 +22,7 @@
     <thead>
       <tr>
         <th>SYMBOL</th>
+        <th>EXCH</th>
         <th class="right">SIZE</th>
         <th class="right">ENTRY</th>
         <th class="right">MARK</th>
@@ -39,6 +40,7 @@
           class:clickable={!!onSelect}
         >
           <td class="symbol-cell">{pos.symbol}</td>
+          <td class="exchange-cell">{pos.exchange?.toUpperCase() || '-'}</td>
           <td class="right mono">{formatSize(pos.size)}</td>
           <td class="right mono">{formatPrice(pos.entry_price)}</td>
           <td class="right mono">{formatPrice(pos.mark_price)}</td>
@@ -51,7 +53,7 @@
         </tr>
       {:else}
         <tr class="empty-row">
-          <td colspan="8">NO ACTIVE POSITIONS DETECTED</td>
+          <td colspan="9">NO ACTIVE POSITIONS DETECTED</td>
         </tr>
       {/each}
     </tbody>
@@ -100,6 +102,12 @@
   .symbol-cell {
     color: var(--term-gold);
     font-weight: 700;
+  }
+
+  .exchange-cell {
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.5px;
   }
 
   .row-up .pnl-cell { color: var(--primary); }

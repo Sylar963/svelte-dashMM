@@ -7,22 +7,43 @@ export class ThalexPortfolioRepository implements IPortfolioRepository {
 
     async getPositions(projectId = 'default', exchange?: string): Promise<PositionData[]> {
         const params: any = { projectId };
-        if (exchange && exchange !== 'All') params.exchange = exchange;
+        // Backend expects lowercase exchange names
+        if (exchange && exchange !== 'All') {
+             params.exchange = exchange.toLowerCase();
+        }
 
-        const { data } = await axios.get<PositionData[]>(`${this.baseUrl}/positions`, {
-            params 
-        });
-        return data;
+        console.log('[ThalexPortfolioRepository] Fetching positions with params:', params);
+
+        try {
+            const { data } = await axios.get<PositionData[]>(`${this.baseUrl}/positions`, {
+                params 
+            });
+            return data;
+        } catch (error) {
+            console.error('[ThalexPortfolioRepository] Failed to fetch positions:', error);
+            throw error;
+        }
     }
 
     async getSummary(projectId = 'default', exchange?: string): Promise<PortfolioSummary> {
         const params: any = { projectId };
-        if (exchange && exchange !== 'All') params.exchange = exchange;
+        // Backend expects lowercase exchange names
+        if (exchange && exchange !== 'All') {
+            params.exchange = exchange.toLowerCase(); 
+        }
 
-        const { data } = await axios.get<PortfolioSummary>(`${this.baseUrl}/summary`, {
-            params
-        });
-        return data;
+        console.log('[ThalexPortfolioRepository] Fetching summary with params:', params);
+
+        try {
+            const { data } = await axios.get<PortfolioSummary>(`${this.baseUrl}/summary`, {
+                params
+            });
+            console.log('[ThalexPortfolioRepository] Summary response:', data);
+            return data;
+        } catch (error) {
+            console.error('[ThalexPortfolioRepository] Failed to fetch summary:', error);
+            throw error;
+        }
     }
 
     async getExecutions(start: number, end: number, symbol?: string): Promise<Execution[]> {

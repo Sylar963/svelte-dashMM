@@ -157,6 +157,18 @@ export class ChartController {
             }
 
             if (this.abortController.signal.aborted) return;
+            
+            // Clear chart if no data returned (important for mode switching)
+            if (data.length === 0 && this.candleSeries && this.volumeSeries) {
+                this.candleSeries.setData([]);
+                this.volumeSeries.setData([]);
+                this.lastPrice = tickers.length > 0 ? tickers[0].last : 0;
+                this.priceChange = 0;
+                this.currentCandle = null;
+                this.nextCandleTime = null;
+                this.updateORBPriceLines(); // Will clear lines if no ORB data or toggle off
+                return;
+            }
 
             if (data.length > 0 && this.candleSeries && this.volumeSeries) {
                 const sortedData = [...data].sort((a, b) => a.time - b.time);
@@ -212,6 +224,19 @@ export class ChartController {
 
     async pollTicker() {
         try {
+            // For Volume and Tick modes, we need to poll bars, not just ticker
+            // because simple ticker updates (price only) cannot construct volume/tick bars accurately.
+            if (this.mode === 'volume' || this.mode === 'tick') {
+                // We use a lighter loadData call or similar logic
+                // But loadData invalidates everything. We might want a dedicated append?
+                // For simplicity and "real-time" feel without complex delta logic, 
+                // we can just re-fetch the latest bars.
+                // However, loadData is heavy (sets data). 
+                // Let's implement a specific update for these modes.
+                await this.updateLatestBars();
+                return;
+            }
+
             const tickers = await this.repo.getTicker(this.symbol, 1, this.venue === 'All' ? undefined : this.venue);
             if (tickers.length === 0) return;
 
@@ -219,16 +244,68 @@ export class ChartController {
             const price = ticker.last;
 
             // Update price stats
-            // Ideally we want 24h change, but for now we update relative to cached state or approximate
-            // Keeping simple calc as per original implementation requirement or improving it?
-            // "priceChange" tracks change from previous candle close usually.
-            // We'll update only lastPrice here for UI.
             this.lastPrice = price;
             
             this.updateRealTimeCandle(ticker);
 
         } catch (e) {
             console.error('Polling error:', e);
+        }
+    }
+
+    private async updateLatestBars() {
+        if (!this.candleSeries || !this.volumeSeries) return;
+
+        try {
+            let data: (OhlcvData | VolumeBarData)[] = [];
+            
+            // Fetch fewer bars for update efficiency
+            if (this.mode === 'volume') {
+                data = await this.repo.getVolumeBars(this.symbol, this.volumeThreshold, 50, this.venue);
+            } else if (this.mode === 'tick') {
+                data = await this.repo.getTickBars(this.symbol, this.tickCount, 50, this.venue);
+            }
+
+            if (data.length > 0) {
+                const sortedData = [...data].sort((a, b) => a.time - b.time);
+                
+                // We could use .update() if we knew exactly which ones are new.
+                // LightWeight Charts setData is relatively efficient for small arrays.
+                // But to be "real-time" and avoid full redraw flicker, we really want to update the last bar
+                // and append new ones.
+                // Given the API returns snapshots of bars, let's just setData for now to guarantee consistency 
+                // until a delta-stream is available. 
+                // Alternatively, we can find the last known time and only append new ones.
+                
+                // OPTIMIZATION: Check last bar time
+                const lastExisting = this.currentCandle;
+                
+                // Full refresh is safest to fix "stuck" bars or reorgs.
+                const candleData: CandlestickData[] = sortedData.map(d => ({
+                    time: d.time as any,
+                    open: d.open,
+                    high: d.high,
+                    low: d.low,
+                    close: d.close,
+                }));
+
+                const volumeData: HistogramData[] = sortedData.map(d => ({
+                    time: d.time as any,
+                    value: d.volume,
+                    color: d.close >= d.open ? 'rgba(0, 255, 157, 0.4)' : 'rgba(255, 77, 77, 0.4)',
+                }));
+
+                this.candleSeries.setData(candleData);
+                this.volumeSeries.setData(volumeData);
+                
+                const lastCandle = sortedData[sortedData.length - 1];
+                this.currentCandle = { ...lastCandle };
+                this.lastPrice = lastCandle.close;
+                
+                // Update specific Mode stats?
+            }
+        } catch (e) {
+            console.error('Failed to update bars', e);
         }
     }
 
