@@ -6,10 +6,12 @@ export class ThalexPortfolioRepository implements IPortfolioRepository {
     private readonly baseUrl = '/api/v1/portfolio';
 
     async getPositions(projectId = 'default', exchange?: string): Promise<PositionData[]> {
-        const params: any = { projectId };
-        // Backend expects lowercase exchange names
+        const params: any = { project_id: projectId };
+        // Backend might expect 'venue' or 'exchange'
         if (exchange && exchange !== 'All') {
-             params.exchange = exchange.toLowerCase();
+             const normalized = exchange.toLowerCase();
+             params.exchange = normalized;
+             params.venue = normalized; 
         }
 
         console.log('[ThalexPortfolioRepository] Fetching positions with params:', params);
@@ -26,10 +28,12 @@ export class ThalexPortfolioRepository implements IPortfolioRepository {
     }
 
     async getSummary(projectId = 'default', exchange?: string): Promise<PortfolioSummary> {
-        const params: any = { projectId };
-        // Backend expects lowercase exchange names
+        const params: any = { project_id: projectId };
+        // Backend might expect 'venue' or 'exchange'
         if (exchange && exchange !== 'All') {
-            params.exchange = exchange.toLowerCase(); 
+            const normalized = exchange.toLowerCase();
+            params.exchange = normalized;
+            params.venue = normalized;
         }
 
         console.log('[ThalexPortfolioRepository] Fetching summary with params:', params);

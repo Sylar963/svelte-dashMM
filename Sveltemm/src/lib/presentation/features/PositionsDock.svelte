@@ -71,17 +71,18 @@
   .terminal-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 11px; /* Slightly smaller for density */
+    table-layout: fixed; /* Crucial for alignment */
   }
 
   .terminal-table th {
-    height: 24px;
+    height: 28px;
     background: var(--bg-header);
     color: var(--term-dim);
     font-weight: 700;
     font-size: 10px;
     text-align: left;
-    padding: 0 8px;
+    padding: 0 10px;
     border-bottom: 1px solid var(--border-main);
     white-space: nowrap;
     position: sticky;
@@ -90,11 +91,17 @@
   }
 
   .terminal-table td {
-    padding: 4px 8px;
+    padding: 6px 10px;
     border-bottom: 1px solid var(--border-light);
     white-space: nowrap;
     cursor: default;
   }
+
+  /* Specific column widths for alignment */
+  th:nth-child(1), td:nth-child(1) { width: 120px; } /* SYMBOL */
+  th:nth-child(2), td:nth-child(2) { width: 80px; }  /* EXCH */
+  th:nth-child(3), td:nth-child(3) { width: 80px; }  /* SIZE */
+  
 
   .right { text-align: right; }
   .mono { font-family: var(--font-mono); }
@@ -106,7 +113,7 @@
 
   .exchange-cell {
     color: var(--text-muted);
-    font-size: 10px;
+    font-size: 9px;
     letter-spacing: 0.5px;
   }
 
